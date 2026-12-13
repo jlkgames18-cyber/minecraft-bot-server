@@ -5,21 +5,21 @@ import threading
 from flask import Flask
 from javascript import require, On
 
-# استدعاء مكتبة mineflayer
 mineflayer = require('mineflayer')
 
 # --- إعدادات السيرفر والبوت ---
-SERVER_HOST = 'nexus-world.play.hosting'  # مثال: myserver.aternos.me
-SERVER_PORT = 25565                  # البورت
-BOT_USERNAME = 'NexusBot'            # اسم البوت في السيرفر
-MC_VERSION = False                   # False لاكتشاف الإصدار تلقائياً (أو اكتب '1.21.1')
+SERVER_HOST = 'nexus-world.play.hosting'
+SERVER_PORT = 25565
+BOT_USERNAME = 'NexusBot'
+BOT_PASSWORD = 'nexusbot@2026'
+MC_VERSION = False
 
 # --- سيرفر ويب مصغر لإبقاء الاستضافة نشطة ---
 app = Flask(__name__)
 
 @app.route('/')
 def home():
-    return f"<h1>{BOT_USERNAME} is Online and Running!</h1>"
+    return f"<h1>{BOT_USERNAME} is Online on {SERVER_HOST}!</h1>"
 
 def run_web():
     port = int(os.environ.get("PORT", 8080))
@@ -44,38 +44,48 @@ def start_bot():
 
             @On(bot, 'spawn')
             def handle_spawn(*args):
-                print(f"[{BOT_USERNAME}] دخل السيرفر بنجاح!")
-                bot.chat("NexusBot جاهز لإبقاء السيرفر نشطاً!")
+                print(f"[{BOT_USERNAME}] دخل السيرفر، جاري تنفيذ التسجيل والدخول...")
                 
-                # حلقة Anti-AFK ذكية بحركات عشوائية
-                def smart_anti_afk():
+                def auth_and_afk():
+                    time.sleep(2)
+                    bot.chat(f"/register {BOT_PASSWORD} {BOT_PASSWORD}")
+                    time.sleep(2)
+                    bot.chat(f"/login {BOT_PASSWORD}")
+                    time.sleep(1)
+                    bot.chat("NexusBot جاهز لإبقاء السيرفر نشطاً!")
+
+                    # حلقة Anti-AFK ذكية بحركات عشوائية
                     actions = ['jump', 'forward', 'back', 'left', 'right']
                     while not disconnect_event.is_set():
                         try:
-                            # تحريك الرأس عشوائياً
                             yaw = random.uniform(-3.14, 3.14)
                             pitch = random.uniform(-0.5, 0.5)
                             bot.look(yaw, pitch)
                             
-                            # اختيار حركة عشوائية
                             action = random.choice(actions)
                             bot.setControlState(action, True)
                             time.sleep(0.4)
                             bot.setControlState(action, False)
                             
-                            # انتظار وقت عشوائي بين 20 و 45 ثانية
                             wait_time = random.randint(20, 45)
                             disconnect_event.wait(wait_time)
                         except Exception:
                             break
 
-                threading.Thread(target=smart_anti_afk, daemon=True).start()
+                threading.Thread(target=auth_and_afk, daemon=True).start()
+
+            @On(bot, 'messagestr')
+            def handle_message(this, message, *args):
+                msg_lower = message.lower()
+                if '/register' in msg_lower:
+                    bot.chat(f"/register {BOT_PASSWORD} {BOT_PASSWORD}")
+                elif '/login' in msg_lower:
+                    bot.chat(f"/login {BOT_PASSWORD}")
 
             @On(bot, 'chat')
             def handle_chat(this, username, message, *args):
                 if username == BOT_USERNAME:
                     return
-                # أمر لفحص حالة البوت داخل اللعبة
                 if message.strip().lower() == '!status':
                     bot.chat(f"أهلاً {username}، أنا {BOT_USERNAME} وأعمل بكفاءة!")
 
@@ -93,7 +103,6 @@ def start_bot():
                 print(f"[{BOT_USERNAME}] انقطع الاتصال بالسيرفر.")
                 disconnect_event.set()
 
-            # انتظار حدوث قطع للاتصال قبل إعادة المحاولة
             disconnect_event.wait()
 
         except Exception as e:
@@ -103,7 +112,5 @@ def start_bot():
         time.sleep(15)
 
 if __name__ == '__main__':
-    # تشغيل سيرفر الويب في الخلفية
     threading.Thread(target=run_web, daemon=True).start()
-    # تشغيل البوت
     start_bot()
