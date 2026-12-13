@@ -9,7 +9,7 @@ from javascript import require, On
 mineflayer = require('mineflayer')
 
 # --- إعدادات السيرفر والبوت ---
-SERVER_HOST = 'ضع_هنا_ايبي_السيرفر'  # مثال: myserver.aternos.me
+SERVER_HOST = 'nexus-world.play.hosting'  # مثال: myserver.aternos.me
 SERVER_PORT = 25565                  # البورت
 BOT_USERNAME = 'NexusBot'            # اسم البوت في السيرفر
 MC_VERSION = False                   # False لاكتشاف الإصدار تلقائياً (أو اكتب '1.21.1')
