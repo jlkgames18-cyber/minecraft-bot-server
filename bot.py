@@ -8,7 +8,7 @@ from javascript import require, On
 mineflayer = require('mineflayer')
 
 # --- إعدادات السيرفر والبوت ---
-SERVER_HOST = 'nexus-world.play.hosting'
+SERVER_HOST = 'nexus-world.plux.gg'
 SERVER_PORT = 25565
 BOT_USERNAME = 'NexusBot'
 BOT_PASSWORD = 'nexusbot@2026'
